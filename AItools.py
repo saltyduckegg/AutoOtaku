@@ -6,6 +6,19 @@ from PIL import Image
 
 
 def 鉴(crops):
+    """
+    Evaluates the content of an image to detect specific attributes (e.g., "edge" content) using a multimodal LLM.
+
+    This function encodes the input image to Base64, constructs a request to the Alibaba Cloud Qwen-VL model,
+    and parses the returned JSON to determine the "level" of the content and generate descriptive tags.
+
+    Args:
+        crops (PIL.Image.Image): The input image to be evaluated.
+
+    Returns:
+        str: A JSON string containing the 'level' (1-10) and 'tag' (list of strings) describing the image content.
+             Example: '{"level": 7, "tag": ["sexy pose", "low cut"]}'
+    """
     base64_image = image_to_base64(crops, format='PNG')
     client = OpenAI(
         # 若没有配置环境变量，请用百炼API Key将下行替换为：api_key="sk-xxx"
@@ -41,10 +54,18 @@ def 鉴(crops):
     return completion.choices[0].message.content
 
 def image_to_base64(img, format='PNG'):
+    """
+    Converts a PIL Image object to a Base64 encoded string.
+
+    Args:
+        img (PIL.Image.Image): The image to be converted.
+        format (str, optional): The format to save the image as before encoding (e.g., 'PNG', 'JPEG'). Defaults to 'PNG'.
+
+    Returns:
+        str: The Base64 encoded string representation of the image.
+    """
     buffered = BytesIO()
     img.save(buffered, format=format)
     img_bytes = buffered.getvalue()
     base64_str = base64.b64encode(img_bytes).decode('utf-8')
     return base64_str
-
-
