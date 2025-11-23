@@ -5,6 +5,16 @@ import time
 
 #裁剪图片
 def img_crop(image, box):
+    """
+    Crops an image to a specified bounding box.
+
+    Args:
+        image (PIL.Image.Image): The source image to crop.
+        box (tuple): A 4-tuple defining the left, upper, right, and lower pixel coordinate.
+
+    Returns:
+        PIL.Image.Image: The cropped image region.
+    """
     return image.crop(box)
 
 
@@ -13,7 +23,17 @@ def img_crop(image, box):
 
 def calculate_mse(image1, image2):
     """
-    计算两张图片的均方误差 (MSE)
+    Calculates the Mean Squared Error (MSE) between two images.
+
+    Args:
+        image1 (PIL.Image.Image or numpy.ndarray): The first image.
+        image2 (PIL.Image.Image or numpy.ndarray): The second image.
+
+    Returns:
+        float: The calculated mean squared error.
+
+    Raises:
+        ValueError: If the two images have different dimensions.
     """
     img1 = np.array(image1)
     img2 = np.array(image2)
@@ -30,8 +50,15 @@ def calculate_mse(image1, image2):
 
 def are_images_similar_mse(image1, image2, threshold=1000):
     """
-    根据 MSE 判断两张图片是否相似。
-    threshold: MSE 阈值，低于该值则认为图片相似。
+    Determines if two images are similar based on the Mean Squared Error (MSE).
+
+    Args:
+        image1 (PIL.Image.Image): The first image.
+        image2 (PIL.Image.Image): The second image.
+        threshold (float, optional): The MSE threshold below which images are considered similar. Defaults to 1000.
+
+    Returns:
+        bool: True if the MSE is less than the threshold, False otherwise.
     """
     mse = calculate_mse(image1, image2)
     print(f"MSE: {mse}")
@@ -43,8 +70,18 @@ def are_images_similar_mse(image1, image2, threshold=1000):
     
 def are_images_humandetermin_similar_mse(image1, image2, threshold=1000):
     """
-    根据 MSE 判断两张图片是否相似。
-    threshold: MSE 阈值，低于该值则认为图片相似。
+    Determines if two images are similar based on MSE, falling back to human verification if they differ.
+
+    If the calculated MSE is below the threshold, the function returns True.
+    If the MSE is above the threshold, the images are saved to disk and the user is prompted to manually confirm similarity.
+
+    Args:
+        image1 (PIL.Image.Image): The first image.
+        image2 (PIL.Image.Image): The second image.
+        threshold (float, optional): The MSE threshold. Defaults to 1000.
+
+    Returns:
+        bool: True if images are similar (automatically or manually confirmed), False otherwise.
     """
     mse = calculate_mse(image1, image2)
     print(f"MSE: {mse}")
@@ -72,7 +109,13 @@ def are_images_humandetermin_similar_mse(image1, image2, threshold=1000):
     
 def box2center(box):
     """
-    将 box 转换为中心坐标
+    Calculates the center coordinates of a bounding box.
+
+    Args:
+        box (tuple): A 4-tuple (x1, y1, x2, y2) representing the bounding box.
+
+    Returns:
+        tuple: A 2-tuple (center_x, center_y) representing the center point.
     """
     x1, y1, x2, y2 = box
     return (x1 + x2) / 2, (y1 + y2) / 2

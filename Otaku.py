@@ -1,3 +1,19 @@
+"""
+AutoOtaku Main Module
+
+This module serves as the entry point for the AutoOtaku application. It orchestrates the interaction
+between the Android device (via ADB), image processing, and AI evaluation to simulate user behavior
+on Bilibili.
+
+It performs the following main loops:
+1. Connects to the Android device.
+2. Swipes to refresh or scroll content.
+3. Captures the screen and retrieves the UI hierarchy.
+4. Identifies video cover images.
+5. Extracts and evaluates these covers using an AI model.
+6. Logs the results and saves high-risk content locally.
+"""
+
 import argparse
 from adbtools_win import Adbtools
 import numpy as np
@@ -30,6 +46,24 @@ mac = args.mac  # 从命令行传入的MAC地址
 
 
 def main():
+    """
+    The main execution function of the AutoOtaku agent.
+
+    This function performs a single iteration of the bot's routine:
+    1. Initializes the ADB connection.
+    2. Performs a swipe gesture to scroll the feed.
+    3. Captures a screenshot and the UI XML hierarchy.
+    4. Parses the XML to find video cover elements (checking for 4:3 aspect ratio).
+    5. Crops the cover images from the screenshot.
+    6. Sends the cropped images to the AI evaluation function (`鉴`).
+    7. Parses the AI response (JSON) to get the "level" and "tags".
+    8. Saves annotations and images to the local `data/` directory.
+    9. Specifically saves "high level" (risk >= 7) images to `high_level_data/`.
+
+    Returns:
+        int: 1 if the iteration completed successfully (even if some items were skipped),
+             0 if there was a critical failure in getting UI XML or screenshot.
+    """
     adb = Adbtools(adb_path, host, port, mac)
     adb.adb_swipe_raw(500,500,500,1500, 500)
     time.sleep(4)
@@ -86,7 +120,8 @@ def main():
             print(f"高危封面已保存: {height_png_filename}")
     return 1
 
-while True:
-    main()
-    print("处理完成")
+if __name__ == "__main__":
+    while True:
+        main()
+        print("处理完成")
     

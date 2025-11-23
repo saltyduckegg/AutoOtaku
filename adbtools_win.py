@@ -6,12 +6,21 @@ import PIL.Image
 
 
 class Adbtools:
+    """
+    A tool class for interacting with Android devices via ADB (Android Debug Bridge).
+
+    This class provides methods to execute ADB commands, simulate touch inputs,
+    capture screenshots, and manage device state.
+    """
     def __init__(self, adb_path, device_ip, port=5555, mac = None):
         """
-        初始化方法，设置 ADB 路径和设备信息
-        :param adb_path: ADB 命令的完整路径（例如 /usr/bin/adb 或 adb.exe）
-        :param device_ip: 设备的 IP 地址（如果是 USB 连接，可设置为 'localhost'）
-        :param port: 设备的 ADB 端口，默认是 5555
+        Initializes the Adbtools instance.
+
+        Args:
+            adb_path (str): The full path to the ADB executable (e.g., '/usr/bin/adb' or 'adb.exe').
+            device_ip (str): The IP address of the device. Use 'localhost' for USB connections.
+            port (int, optional): The ADB port to connect to. Defaults to 5555.
+            mac (str, optional): The device identifier (serial number or MAC-like ID) for USB connections. Defaults to None.
         """
         self.adb_path = adb_path
         self.device_ip = device_ip
@@ -29,9 +38,13 @@ class Adbtools:
 
     def run_adb_command(self, command):
         """
-        执行 ADB 命令并返回输出
-        :param command: ADB 命令
-        :return: 命令输出
+        Executes an ADB command and returns the text output.
+
+        Args:
+            command (list[str]): A list of command arguments to append to the adb command.
+
+        Returns:
+            str: The standard output of the executed command. Returns None if execution fails.
         """
         try:
             if self.device_ip == 'localhost':
@@ -54,11 +67,14 @@ class Adbtools:
             return None
 
     def run_adb_command_bin(self, command):
-        # 运行 adb 命令，捕获输出
         """
-        执行 ADB 命令并返回二进制输出
-        :param command: ADB 命令
-        :return: 命令输出（二进制数据）
+        Executes an ADB command and returns the binary output.
+
+        Args:
+            command (list[str]): A list of command arguments to append to the adb command.
+
+        Returns:
+            bytes: The standard output of the executed command as bytes. Returns None if execution fails.
         """
         try:
             if self.device_ip == 'localhost':
@@ -84,7 +100,10 @@ class Adbtools:
         
     def adb_change_device_resolution(self):
         """
-        更改设备的分辨率和 DPI
+        Changes the device's resolution and density.
+
+        Note: The implementation currently uses hardcoded values from self.screen_width,
+        self.screen_height, and self.dpi which are set in __init__.
         """
         # 获取设备的屏幕分辨率和 DPI
         screen_info = self.run_adb_command(['shell', 'wm size {self.screen_width}x{self.screen_height} && wm density {self.dpi}'])
@@ -100,10 +119,12 @@ class Adbtools:
         
     def adb_click_raw(self, x, y, duration=0):
         """
-        执行屏幕点击操作（不缩放坐标）
-        :param x: 点击的 x 坐标
-        :param y: 点击的 y 坐标
-        :param duration: 按住的时间，单位为秒
+        Performs a click action on the screen using absolute coordinates.
+
+        Args:
+            x (int): The x-coordinate of the click.
+            y (int): The y-coordinate of the click.
+            duration (float, optional): Duration to wait after the click, in seconds. Defaults to 0.
         """
         self.run_adb_command(['shell', f'input tap {x} {y}'])
         if duration != 0:
@@ -111,21 +132,25 @@ class Adbtools:
 
     def adb_swipe_raw(self, x1, y1, x2, y2, duration):
         """
-        执行滑动操作（不缩放坐标）
-        :param x1: 起始点 x 坐标
-        :param y1: 起始点 y 坐标
-        :param x2: 结束点 x 坐标
-        :param y2: 结束点 y 坐标
-        :param duration: 滑动持续时间，单位为毫秒
+        Performs a swipe action on the screen using absolute coordinates.
+
+        Args:
+            x1 (int): The starting x-coordinate.
+            y1 (int): The starting y-coordinate.
+            x2 (int): The ending x-coordinate.
+            y2 (int): The ending y-coordinate.
+            duration (int): The duration of the swipe in milliseconds.
         """
         self.run_adb_command(['shell', f'input swipe {x1} {y1} {x2} {y2} {duration}'])
 
     def adb_click(self, x, y, duration=0):
         """
-        执行屏幕点击操作（缩放坐标）
-        :param x: 点击的 x 坐标0-1 范围）
-        :param y: 点击的 y 坐标0-1 范围）
-        :param duration: 按住的时间，单位为秒
+        Performs a click action on the screen using relative coordinates (0.0 to 1.0).
+
+        Args:
+            x (float): The relative x-coordinate (0.0 to 1.0).
+            y (float): The relative y-coordinate (0.0 to 1.0).
+            duration (float, optional): Duration to wait after the click, in seconds. Defaults to 0.
         """
         self.run_adb_command(['shell', f'input tap {int(x * self.screen_width)} {int(y * self.screen_height)}'])
         if duration != 0:
@@ -133,12 +158,14 @@ class Adbtools:
 
     def adb_swipe(self, x1, y1, x2, y2, duration):
         """
-        执行滑动操作（缩放坐标）
-        :param x1: 起始点 x 坐标0-1 范围）
-        :param y1: 起始点 y 坐标0-1 范围）
-        :param x2: 结束点 x 坐标0-1 范围）
-        :param y2: 结束点 y 坐标0-1 范围）
-        :param duration: 滑动持续时间，单位为毫秒
+        Performs a swipe action on the screen using relative coordinates (0.0 to 1.0).
+
+        Args:
+            x1 (float): The starting relative x-coordinate.
+            y1 (float): The starting relative y-coordinate.
+            x2 (float): The ending relative x-coordinate.
+            y2 (float): The ending relative y-coordinate.
+            duration (int): The duration of the swipe in milliseconds.
         """
         self.run_adb_command([
             'shell',
@@ -148,19 +175,32 @@ class Adbtools:
     
     def adb_input_text(self, text):
         """
-        输入文本
-        :param text: 要输入的文本
+        Inputs text into the device.
+
+        Args:
+            text (str): The text string to input.
         """
         self.run_adb_command(['shell', f'input text {text}'])
     
     def adb_keyevent(self, keycode):
         """
-        发送按键事件
-        :param keycode: 键值
+        Sends a key event to the device.
+
+        Args:
+            keycode (int): The keycode representing the key event (e.g., 3 for HOME, 4 for BACK).
         """
         self.run_adb_command(['shell', f'input keyevent {keycode}'])
 
     def adb_screencap_raw(self):
+        """
+        Captures the screen content and returns it as a PIL Image.
+
+        Returns:
+            PIL.Image.Image: The captured screenshot in RGBA format.
+
+        Raises:
+            AssertionError: If the pixel format returned by screencap is not supported (not 1).
+        """
         # 获取截图的二进制数据
         img_data = self.run_adb_command_bin(['shell', 'screencap'])
         img_data = img_data.replace(b'\r\n', b'\n') # 将 Windows 格式的换行符替换为 Unix 格式
@@ -178,8 +218,10 @@ class Adbtools:
     
     def get_uixml_via_stdout(self):
         """
-        获取屏幕UI结构（XML），不保存到本地文件，直接从设备读取并返回 XML 字符串（已清理）
-        :return: XML 字符串内容，或 None
+        Dumps the UI hierarchy (XML) via standard output without saving to a file on the device.
+
+        Returns:
+            str: The XML string of the UI hierarchy, or None if failed.
         """
         command = ['shell', 'sh', '-c',
                 '"uiautomator dump /sdcard/ui.xml && cat /sdcard/ui.xml && rm /sdcard/ui.xml"']
@@ -205,10 +247,26 @@ class Adbtools:
 
     
     def adb_read_xml(self, path):
+        """
+        Reads an XML file from the device using root permissions.
+
+        Args:
+            path (str): The path to the XML file on the device.
+
+        Returns:
+            str: The content of the XML file.
+        """
         xml_data = self.run_adb_command(['shell', f"su  -c 'cat {path}'"])
         return xml_data
     
     def qidongapp(self, package_name = 'jp.pokemon.pokemontcgp' ,activity_name = 'com.unity3d.player.UnityPlayerActivity'):
+        """
+        Starts an application on the device.
+
+        Args:
+            package_name (str, optional): The package name of the app. Defaults to 'jp.pokemon.pokemontcgp'.
+            activity_name (str, optional): The main activity name of the app. Defaults to 'com.unity3d.player.UnityPlayerActivity'.
+        """
          # 应用包名
         #activity_name = 'com.unity3d.player.UnityPlayerActivity'  # 主活动类名
         #Adbtools(host, port).connect()
@@ -216,14 +274,32 @@ class Adbtools:
         print(f"启动 {package_name} 成功")
     
     def guanbiapp(self,package_name = 'jp.pokemon.pokemontcgp'):
+        """
+        Force stops an application on the device.
+
+        Args:
+            package_name (str, optional): The package name of the app to stop. Defaults to 'jp.pokemon.pokemontcgp'.
+        """
         self.run_adb_command(['shell', f'am force-stop {package_name}'])
 
     def delet_file(self,path):
+        """
+        Deletes a file or directory on the device using root permissions.
+
+        Args:
+            path (str): The path of the file or directory to delete.
+        """
         self.run_adb_command(['shell', f"su -c 'rm -r  {path}'"])
         #self.device.shell("su -c \'rm -r  path\'")
         #Adbtools(host, port).shell("su -c 'rm -r  /data/data/jp.pokemon.pokemontcgp/shared_prefs/deviceAccount:.xml'")
         
     def HelloWorld(self):
+        """
+        A simple test method to verify class functionality.
+
+        Returns:
+            str: The string "Hello World".
+        """
         print("Hello World")
         return "Hello World"
     
